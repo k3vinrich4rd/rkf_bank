@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 		<relativePath/>
 	</parent>
 
@@ -22,8 +22,8 @@
 		     closed" em todo insert). O 2.5.252 corrige; ele so aceita DATETIME com MODE=MySQL nas URLs do H2. -->
 		<h2.version>2.5.252</h2.version>
 		<!-- springdoc 3.x e a linha para o Spring Boot 4 (a 2.x e do Boot 3). -->
-		<springdoc.version>3.2.0</springdoc.version>
-		<shedlock.version>7.10.1</shedlock.version>
+		<springdoc.version>3.2.1</springdoc.version>
+		<shedlock.version>7.12.0</shedlock.version>
 	</properties>
 
 	<dependencies>
