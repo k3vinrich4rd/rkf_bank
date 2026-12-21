@@ -1,3 +1,5 @@
+> ⚠️ **Atualização de 21/12/2026:** o destino virou o **Neon** (PostgreSQL 17, aws-us-west-2), não o Aiven PostgreSQL. Onde este texto disser "Aiven PostgreSQL", use o Neon: veja [`guia-corte-postgresql.md`](guia-corte-postgresql.md) (variáveis `DB_*` iguais; host direto, sem `-pooler`; `DB_SSL_MODE=require`).
+
 # Prompt para o Renan (o Kevin cola no chat/WhatsApp ou no Claude do Renan)
 
 > Texto sem segredos. O Renan **nunca** manda senha nem URI do banco por chat: ela fica só no painel do Render dele.
