@@ -58,7 +58,7 @@ usuário `sa`, senha vazia; [guia, 1.4](README_TESTES_E2E.md#14-ver-o-banco-por-
 | `POSTGRES_PASSWORD` | `senha-do-banco` | Docker e Spring |
 | `POSTGRES_DB` | `rkfbank` | Docker e Spring |
 | `POSTGRES_PORT` | `5441` | Docker (porta exposta) e Spring |
-| `POSTGRES_VERSION` | `8.4` | só Docker |
+| `POSTGRES_VERSION` | `17` | só Docker |
 | `JWT_SEGREDO` | valor de exemplo: **troque** | Spring: assina e confere o JWT. **Obrigatório**, mínimo 32 bytes; sem ele a API não sobe |
 | `JWT_EXPIRACAO` | `15m` | Spring: validade do token (opcional) |
 | `ADMIN_CPF` / `ADMIN_SENHA` | vazios | Spring: criam o primeiro `ADMIN` na subida, se preenchidos (opcional) |
