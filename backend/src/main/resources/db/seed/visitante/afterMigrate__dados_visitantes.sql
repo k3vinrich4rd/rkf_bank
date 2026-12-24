@@ -2,7 +2,8 @@
 --
 --   Ana Visitante (Origem)    -> conta ORIGEM  0001 / 900001, saldo inicial R$ 1.000,00
 --   Bruno Visitante (Destino) -> conta DESTINO 0001 / 900002, saldo inicial R$ 500,00
---   Login dos dois: CPF + senha Visitante@2026 (PUBLICA, esta no VISITANTES.md; o banco guarda so o hash BCrypt).
+--   Login dos dois: CPF + senha Visitante@2026 (PUBLICA, esta no VISITANTES.md).
+--   O '!' em senha_hash nao e um hash: ninguem entra ate o InicializadorAcessoVisitante gravar o BCrypt, na subida.
 --
 -- Senha publica aqui e aceitavel porque: (1) o perfil visitante so roda na maquina de quem testa, com H2 em memoria
 -- que some ao parar; (2) o segredo do JWT desse perfil e sorteado a cada subida (rkfbank.jwt.segredo-aleatorio),
@@ -28,7 +29,7 @@ WHERE NOT EXISTS (SELECT 1 FROM tb_cliente
 
 INSERT INTO tb_usuario (id, login, senha_hash, perfil, cliente_id)
 SELECT CAST('a0000000-0000-4000-8000-000000000113' AS UUID), '24681357928',
-       '$2a$10$sxBEceldX7ASvK.v0uzei.7kR8704Py5iV5tc7TSUnFYRbd6FgzBW', 'CLIENTE', CAST('a0000000-0000-4000-8000-000000000112' AS UUID)
+       '!', 'CLIENTE', CAST('a0000000-0000-4000-8000-000000000112' AS UUID)
 FROM (SELECT 1 AS um) unica
 WHERE NOT EXISTS (SELECT 1 FROM tb_usuario
                   WHERE id = CAST('a0000000-0000-4000-8000-000000000113' AS UUID) OR login = '24681357928'
@@ -66,7 +67,7 @@ WHERE NOT EXISTS (SELECT 1 FROM tb_cliente
 
 INSERT INTO tb_usuario (id, login, senha_hash, perfil, cliente_id)
 SELECT CAST('a0000000-0000-4000-8000-000000000123' AS UUID), '97531864282',
-       '$2a$10$sxBEceldX7ASvK.v0uzei.7kR8704Py5iV5tc7TSUnFYRbd6FgzBW', 'CLIENTE', CAST('a0000000-0000-4000-8000-000000000122' AS UUID)
+       '!', 'CLIENTE', CAST('a0000000-0000-4000-8000-000000000122' AS UUID)
 FROM (SELECT 1 AS um) unica
 WHERE NOT EXISTS (SELECT 1 FROM tb_usuario
                   WHERE id = CAST('a0000000-0000-4000-8000-000000000123' AS UUID) OR login = '97531864282'
