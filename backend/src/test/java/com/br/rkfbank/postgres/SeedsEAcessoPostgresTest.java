@@ -35,8 +35,9 @@ class SeedsEAcessoPostgresTest extends PostgresIntegracaoBase {
                 + "COALESCE((SELECT SUM(valor) FROM tb_lancamento WHERE conta_destino_id = c.id), 0)"));
         assertEquals(new BigDecimal("1000.00"), jdbc.queryForObject(
                 "SELECT saldo FROM tb_conta WHERE numero_conta = '100001'", BigDecimal.class));
-        // Os visitantes tem login (BCrypt publico); a equipe nao (a senha vem do ambiente).
+        // O seed cria o usuario dos visitantes sem senha valida (o perfil visitante grava na subida); o da equipe, nao.
         assertEquals(2, contar("SELECT COUNT(*) FROM tb_usuario"));
+        assertEquals(0, contar("SELECT COUNT(*) FROM tb_usuario WHERE senha_hash LIKE '$2%'"));
     }
 
     @Test
