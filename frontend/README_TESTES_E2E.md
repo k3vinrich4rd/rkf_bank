@@ -107,7 +107,7 @@ Em `/cadastro`, digite: nome `Cliente Novo`, CPF `52998224725`, celular `1199999
 1. Clique **Criar meu cadastro** **sem** marcar a caixa dos termos. ✅ Nenhum pedido sai; aparece "Para criar a
    conta, aceite os Termos de Uso e a Política de Privacidade." embaixo da caixa.
 2. Abra os links **Termos de Uso** e **Política de Privacidade** (outra aba, `/termos` e `/privacidade`, com a versão
-   `2026-10-23` no topo).
+   `2026-10-26` no topo).
 3. Marque **Li e aceito os Termos de Uso e a Política de Privacidade do RKF.** e clique **Criar meu cadastro**.
 
 Enquanto você digita, o CPF vira `529.982.247-25` e a força da senha aparece ("Razoável"). Por baixo:
@@ -118,7 +118,7 @@ Content-Type: application/json
 
 {
   "aceiteTermos": true,
-  "termosVersao": "2026-10-23",
+  "termosVersao": "2026-10-26",
   "nomeCompleto": "Cliente Novo",
   "cpf": "52998224725",
   "email": "cliente.novo@exemplo.test",
@@ -139,7 +139,7 @@ Content-Type: application/json
   "email": "cliente.novo@exemplo.test",
   "telefone": "(11) 99999-8888",
   "endereco": { "cep": "06020-010", "logradouro": "Avenida dos Autonomistas", "bairro": "Vila Yara", "cidade": "Osasco", "uf": "SP", "ibge": "3534401", "numero": "123", "complemento": null },
-  "termosVersao": "2026-10-23",
+  "termosVersao": "2026-10-26",
   "termosAceitosEm": "2026-10-23T17:46:07.012Z"
 }
 ```
