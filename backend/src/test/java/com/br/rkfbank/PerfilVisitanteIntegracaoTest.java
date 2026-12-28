@@ -26,6 +26,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import tools.jackson.databind.json.JsonMapper;
 
 // O perfil visitante de verdade (application-visitante.properties), num H2 proprio. Prova as garantias do
 // VISITANTES.md: entram so a Ana e o Bruno, nenhuma conta da equipe nem admin existe, e nem o segredo de teste
@@ -50,6 +51,9 @@ class PerfilVisitanteIntegracaoTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private JsonMapper jsonMapper;
 
     @Test
     void anaEBrunoEntramComASenhaPublicaEVeemSoAPropriaConta() throws Exception {
@@ -106,6 +110,6 @@ class PerfilVisitanteIntegracaoTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.expiraEmSegundos").value(3600))
                 .andReturn().getResponse().getContentAsString();
-        return corpo.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+        return jsonMapper.readTree(corpo).get("token").asString();
     }
 }

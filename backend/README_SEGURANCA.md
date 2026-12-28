@@ -247,6 +247,7 @@ só como hash SHA-256 e com detecção de reuso (reusar um token já trocado der
 | `config/TratadorErrosSeguranca.java` | `401`/`403` no formato de erro da API |
 | `config/FiltroLogRequisicao.java` · `config/LogSeguro.java` | `X-Request-Id` e log sem injeção |
 | `config/InicializadorAdmin.java` · `config/InicializadorAcessoEquipe.java` | primeiro admin e login da equipe, a partir do `.env` |
+| `config/InicializadorAcessoVisitante.java` | senha pública da Ana e do Bruno, só no perfil `visitante` (sem hash no Git) |
 | `services/AutenticacaoService.java` | login e troca da própria senha |
 | `services/TokenService.java` | monta e assina o JWT |
 | `services/GestaoUsuarioService.java` | promover, rebaixar, desativar, redefinir senha (admin) |

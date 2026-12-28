@@ -48,7 +48,7 @@
 
 | Você quer ver... | Onde está |
 |---|---|
-| o sistema no ar | [rkfbank.vercel.app](https://rkfbank.vercel.app) · [Swagger (só leitura)](https://rkfbank-api-zncu.onrender.com/swagger-ui.html) |
+| o sistema no ar | [rkfbank.vercel.app](https://rkfbank.vercel.app) |
 | a arquitetura | [🧱 Arquitetura](#-arquitetura) · [🔬 Laboratório de arquitetura](#-laboratório-de-arquitetura) |
 | por que cada escolha foi feita | [planing/decisoes.md](planing/decisoes.md) |
 | os testes e o CI | [🧪 Qualidade e testes](#-qualidade-e-testes) · CI e CodeQL nos badges acima |
@@ -99,7 +99,7 @@
 | Encarregados LGPD (Kevin e Renan) na Política de Privacidade | ✅ | ✅ |
 | Imagem Docker e perfil `prod` testados no CI (PostgreSQL vazio, sem dados de teste) | ✅ | — |
 
-<sub>✅ pronto na <code>main</code> · MVP concluído em 29/10/2026. O RKF Bank é um <b>projeto de portfólio</b>: quem avalia roda na própria máquina em 1 comando (<a href="VISITANTES.md">perfil visitante</a>) e, desde 03/11/2026, está <b>em produção</b> no Aiven + Render + Vercel: <a href="https://rkfbank.vercel.app">site</a> · <a href="https://rkfbank-api-zncu.onrender.com/swagger-ui.html">API e Swagger</a> (<a href="backend/README_DEPLOY.md">guia de deploy</a>).</sub>
+<sub>✅ pronto na <code>main</code> · MVP concluído em 29/10/2026. O RKF Bank é um <b>projeto de portfólio</b>: quem avalia roda na própria máquina em 1 comando (<a href="VISITANTES.md">perfil visitante</a>) e, desde 03/11/2026, está <b>em produção</b> (desde 21/12/2026 com o banco no Neon, que começou vazio, só com o ADMIN) no Neon + Render + Vercel: <a href="https://rkfbank.vercel.app">site</a> · <a href="https://rkfbank-api-zncu.onrender.com/swagger-ui.html">API e Swagger</a> (<a href="backend/README_DEPLOY.md">guia de deploy</a>).</sub>
 
 <img src="assets/readme/divisor.svg" width="100%" alt=""/>
 
@@ -131,7 +131,7 @@
 |---|---|
 | O que é? | banco digital full stack de portfólio, feito por um time de três; MVP concluído em 29/10/2026 e pronto para rodar na sua máquina |
 | Quem fez o quê? | os três são **idealizadores** do banco · **Kevin Richard**: idealizador e responsável pelo backend Java/Spring · **Renan Barros**: idealizador e responsável pelo frontend Next.js · **Fellipe Santana**: idealizador, PO & QA e primeiro cliente |
-| Nível técnico? | transação atômica, lock otimista, Flyway, Spring Security + JWT (OAuth2 Resource Server), BCrypt, regra de dono, logs rastreáveis, **399 testes** (368 na API e 31 no site), threads virtuais, `equals`/`hashCode` de entidade JPA, **TDD** (domínio rico em `Conta`), CI com CodeQL |
+| Nível técnico? | transação atômica, lock otimista, Flyway, Spring Security + JWT (OAuth2 Resource Server), BCrypt, regra de dono, logs rastreáveis, **414 testes** (368 na API e 46 no site), threads virtuais, `equals`/`hashCode` de entidade JPA, **TDD** (domínio rico em `Conta`), CI com CodeQL |
 | Processo? | Git Flow (`feature/*` → `develop` → `main`), PR revisado, Conventional Commits, decisões e débitos documentados |
 | IA no processo? | **11 skills de IA do time** (Claude Code) que repetem o processo do time: implementar explicando, revisar migração, conferir contrato, varrer CVEs, testar ponta a ponta e entregar |
 | Onde ver? | [segurança](#-segurança-e-lgpd) · [arquitetura](#-arquitetura) · [qualidade](#-qualidade-e-testes) · [skills](#-skills-de-ia-do-time) · [roadmap](#-roadmap) |
@@ -190,7 +190,7 @@ Sugestão de leitura, do mais simples ao mais interessante:
 </details>
 
 <details>
-<summary>🅱️ Cadastrar com o seu CPF de verdade, o CEP e uma senha de 8+ caracteres</summary>
+<summary>🅱️ Cadastrar com um CPF fictício válido (<code>529.982.247-25</code>), o CEP e uma senha de 8+ caracteres</summary>
 <br/>
 
 ✅ **`201 Created`**: o endereço se completou sozinho pelo ViaCEP e a sua senha foi guardada só como hash BCrypt.
@@ -277,13 +277,13 @@ Sugestão de leitura, do mais simples ao mais interessante:
 
 </details>
 
-**Segunda de novo.** O Kevin te promove a **ADMIN** para você aprovar o MVP.
+**Segunda de novo.** O seu perfil de acesso mudou no banco enquanto você estava logado.
 
 <details>
 <summary>🛡️ Continuar usando o app com o token de antes</summary>
 <br/>
 
-🔄 **`401`** `Seu acesso foi alterado ou desativado; faca login novamente`: o perfil no banco mudou e o token antigo dizia `CLIENTE`. Você entra de novo e o token novo já vem com `ADMIN`, abrindo `GET /clientes` e a gestão de usuários. 🏆 **Zerou o RKF Bank!**
+🔄 **`401`** `Seu acesso foi alterado ou desativado; faca login novamente`: o token antigo dizia uma coisa e o banco já dizia outra. A mudança vale na hora: você entra de novo e recebe um token com o perfil certo. 🏆 **Zerou o RKF Bank!**
 
 </details>
 
@@ -629,12 +629,7 @@ Contrato completo (com a versão atual e o histórico de mudanças): [backend/RE
 | `PATCH` | `/admin/usuarios/{usuarioId}/senha` | redefine a senha de quem esqueceu (vira senha temporária) | `ADMIN` | `204` |
 | `GET` | `/admin/conciliacao` | contas cujo saldo não bate com o extrato | `ADMIN` | `200` |
 
-📖 **Swagger UI:** com a API no ar, [`http://localhost:8080/swagger-ui.html`](http://localhost:8080/swagger-ui.html) documenta
-todas as rotas a partir do código, com **exemplos prontos** (contas públicas da Ana e do Bruno): `POST /auth/login` →
-**Try it out** → **Execute**, cole o `token` no botão **Authorize** e teste qualquer rota por ali. Depósito, saque e
-transferência já vêm com o `Idempotency-Key` preenchido; cada rota mostra o status real (`201`, `204`) e todos os erros
-possíveis. Passo a passo em [VISITANTES.md](VISITANTES.md#-sem-insomnia-use-o-swagger-no-navegador). Em produção
-(perfil `prod`) o Swagger abre só para leitura, sem **Try it out**: [ver a API publicada](https://rkfbank-api-zncu.onrender.com/swagger-ui.html).
+📖 Para testar as rotas como cliente, siga o [VISITANTES.md](VISITANTES.md).
 
 <details>
 <summary><b>👤 <code>POST /clientes</code> — cadastrar</b></summary>
@@ -1423,7 +1418,7 @@ e os testes com `jwt()` ficam iguais.
 
 ## ☁️ Em produção: como as três plataformas se ligam
 
-> ✅ **No ar desde 03/11/2026, custo R$ 0.** 🌐 [Site](https://rkfbank.vercel.app) · ⚙️ [API (health)](https://rkfbank-api-zncu.onrender.com/actuator/health) · 📖 [Swagger, só leitura](https://rkfbank-api-zncu.onrender.com/swagger-ui.html) · guia técnico: [README_DEPLOY.md](backend/README_DEPLOY.md)
+> ✅ **No ar desde 03/11/2026, custo R$ 0.** 🌐 [Site](https://rkfbank.vercel.app) · ⚙️ [API (health)](https://rkfbank-api-zncu.onrender.com/actuator/health) · guia técnico: [README_DEPLOY.md](backend/README_DEPLOY.md)
 
 O RKF Bank foi dividido em três peças, e cada uma mora num provedor feito para ela:
 
@@ -1431,13 +1426,13 @@ O RKF Bank foi dividido em três peças, e cada uma mora num provedor feito para
 |---|---|---|---|
 | 🌐 **Site** (Next.js 16, pasta `frontend/`) | **Vercel** (Hobby) | constrói e serve as telas pelo mundo (CDN) e roda o servidor do Next, que é o **BFF**: guarda o token num cookie `httpOnly` e repassa cada chamada `/api/*` para a API | Renan |
 | ⚙️ **API** (Spring Boot 4.1, `Dockerfile` da raiz, perfil `prod`) | **Render** (Free) | constrói a imagem Docker, roda o container, dá HTTPS e um endereço público, confere a saúde em `/actuator/health` e reinicia se cair | Kevin |
-| 🗄️ **Banco** (PostgreSQL 17) | **Aiven** (Free) | guarda contas, lançamentos e usuários com **SSL obrigatório** e backup; o Flyway cria as 15 tabelas na primeira subida da API | Flyway (V1–V15) |
+| 🗄️ **Banco** (PostgreSQL) | **Neon** | guarda contas, lançamentos e usuários com **SSL obrigatório** e backup; o Flyway cria as 15 tabelas na primeira subida da API | Flyway (V1–V15) |
 
 ```mermaid
 flowchart LR
     P["👤 Pessoa no navegador"] -->|"HTTPS · telas"| V["🌐 Vercel<br/>rkfbank.vercel.app<br/>Next.js + BFF"]
     V -->|"/api/* no servidor<br/>Authorization: Bearer (do cookie)"| R["⚙️ Render<br/>rkfbank-api (Docker)<br/>Spring Boot · perfil prod"]
-    R -->|"JDBC + SSL require<br/>pool de 5 conexões"| A[("🗄️ Aiven<br/>PostgreSQL 17<br/>postgres-rkfbank")]
+    R -->|"JDBC + SSL require<br/>pool de 5 conexões"| A[("🗄️ Neon<br/>PostgreSQL")]
     R -.->|"CEP"| C["📮 ViaCEP"]
     G["🐙 GitHub · main"] -.->|"merge publica o site"| V
     G -.->|"merge publica a API"| R
@@ -1448,7 +1443,7 @@ flowchart LR
 1. O navegador chama `POST /api/transferencias` no **próprio site** (mesma origem: sem CORS e sem token no JavaScript).
 2. O servidor do Next, na **Vercel**, lê o token do cookie `httpOnly` e repassa para a API com `Authorization: Bearer` e o `Idempotency-Key`. A variável `API_URL` diz para onde.
 3. A API no **Render** valida o JWT (assinado com `JWT_SEGREDO`), confere se a conta é do dono e debita e credita **na mesma transação**, com lock otimista.
-4. O **Aiven** grava os dois lançamentos e a chave de idempotência. Se o clique se repetir, a chave já existe e o dinheiro não sai de novo.
+4. O **Neon** grava os dois lançamentos e a chave de idempotência. Se o clique se repetir, a chave já existe e o dinheiro não sai de novo.
 
 **Como cada peça acha a outra (variáveis de ambiente, nunca no Git):**
 
@@ -1842,11 +1837,11 @@ gantt
 >
 > | Peça | Onde | Decisão e por quê |
 > |---|---|---|
-> | 🗄️ Banco | **Aiven** for PostgreSQL (Free) | `DB_SSL_MODE=require` por padrão: o banco fica na internet pública, fora da rede do Render; `PREFERRED` aceitaria cair para conexão sem criptografia |
+> | 🗄️ Banco | **Neon** (PostgreSQL) | `DB_SSL_MODE=require` por padrão: o banco fica na internet pública, fora da rede do Render; `PREFERRED` aceitaria cair para conexão sem criptografia |
 > | ⚙️ API | **Render** (Docker, plano free, [`render.yaml`](render.yaml)) | `hibernate.jdbc.time_zone=UTC`: o horário gravado não depende do fuso da JVM nem do provedor; health check em `/actuator/health` |
 > | 🌐 Site | **Vercel** (`frontend`, variável `API_URL`) | BFF com prazo de 12 s por tentativa e aviso de "servidor acordando": o Render Free hiberna após 15 min e leva ~1 min para voltar |
 >
-> ✅ **Em produção desde 03/11/2026:** site [rkfbank.vercel.app](https://rkfbank.vercel.app) · API [rkfbank-api-zncu.onrender.com](https://rkfbank-api-zncu.onrender.com/actuator/health) · [Swagger (só leitura)](https://rkfbank-api-zncu.onrender.com/swagger-ui.html).
+> ✅ **Em produção desde 03/11/2026:** site [rkfbank.vercel.app](https://rkfbank.vercel.app) · API [rkfbank-api-zncu.onrender.com](https://rkfbank-api-zncu.onrender.com/actuator/health).
 
 </details>
 
@@ -2165,7 +2160,7 @@ Ainda não: é um projeto real de engenharia, com processo de time, mas sem auto
 | Backend | [Arquitetura e implementação](backend/README_IMPLEMENTACAO.md) | camadas e trechos reais |
 | Backend | [🏷️ Anotações](#️-anotações-o-que-cada-uma-faz-e-por-que-está-aqui) | as 66 anotações do código e as 29 dos testes: o que cada uma faz, por que usamos e onde estão |
 | Backend | [Como testar o projeto](backend/README_TESTES_E2E.md) · [Coleção do Insomnia](backend/insomnia/rkfbank.insomnia.json) · [Visitantes](VISITANTES.md) | rodar (IDE, H2 ou PostgreSQL), ver o banco, permissões, payloads e roteiros; aceite do MVP pela coleção |
-| Docker e `prod` | [Imagem e perfil `prod`](backend/README_DEPLOY.md) · [Dockerfile](Dockerfile) | deploy no Aiven (PostgreSQL com SSL), Render (`render.yaml`, variáveis, hibernação) e Vercel (`API_URL`); imagem testada no CI |
+| Docker e `prod` | [Imagem e perfil `prod`](backend/README_DEPLOY.md) · [Dockerfile](Dockerfile) | deploy no Neon (PostgreSQL com SSL), Render (`render.yaml`, variáveis, hibernação) e Vercel (`API_URL`); imagem testada no CI |
 | Frontend | [frontend/README.md](frontend/README.md) · [Logs](frontend/lib/logger/README.md) | como rodar e logs com máscara |
 | Planejamento | [planing/](planing/README.md) · [Padrões de projeto](planing/padroes-de-projeto.md) | roadmap, decisões, checklist de features, débitos, recados e padrões |
 | Planejamento | [Estudos de arquitetura](planing/estudos-arquitetura.md) | o que já está no código e o que está em estudo (Outbox, DLQ, OAuth2/OIDC, AWS), com plano e exemplo |

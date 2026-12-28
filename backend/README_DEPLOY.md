@@ -1,6 +1,6 @@
 # 🚀 Publicar o RKF Bank (perfil `prod`)
 
-> ✅ **Em produção desde 03/11/2026:** banco no **Aiven** (era MySQL Free; **migração para PostgreSQL Free** pronta no código, corte em [`planing/guia-corte-postgresql.md`](../planing/guia-corte-postgresql.md), prazo 21/12/2026 por causa do desligamento do MySQL Free), API no **Render**
+> ✅ **Em produção desde 03/11/2026:** banco PostgreSQL 17 no **Neon** desde 21/12/2026 (antes, MySQL no Aiven), API no **Render**
 > (Docker, plano free) e site na **Vercel** (Hobby). Custo: **R$ 0**, sem cartão em nenhum dos três.
 >
 > | | Endereço |
@@ -18,7 +18,7 @@
 ## 1. Como o RKF Bank fica publicado
 
 ```text
-navegador ──HTTPS──▶ site Next.js (Vercel) ──/api/* BFF, prazo 12 s──▶ API Docker, perfil prod (Render) ──SSL require──▶ PostgreSQL (Aiven)
+navegador ──HTTPS──▶ site Next.js (Vercel) ──/api/* BFF, prazo 12 s──▶ API Docker, perfil prod (Render) ──SSL require──▶ PostgreSQL (Neon)
 ```
 
 O navegador só fala com o site. O site repassa `/api/*` para a API pelo servidor dele (`API_URL`), então o endereço
@@ -26,7 +26,7 @@ da API nunca aparece no navegador e o token fica num cookie `httpOnly`. Por que 
 
 | Decisão | Por quê |
 |---|---|
-| SSL `require` no banco | o Aiven fica fora da rede do Render, na internet pública: sem SSL obrigatório, senha e dados poderiam trafegar sem criptografia (seção 2.2) |
+| SSL `require` no banco | o Neon fica fora da rede do Render, na internet pública: sem SSL obrigatório, senha e dados poderiam trafegar sem criptografia (seção 2.2) |
 | Datas em UTC (`hibernate.jdbc.time_zone=UTC`) | o horário gravado não muda com o fuso da JVM nem com o provedor (seção 4) |
 | Prazo no BFF + aviso de "servidor acordando" | a API hiberna no Render Free e leva ~1 min para voltar: a tela explica em vez de girar (seção 5.1) |
 
@@ -37,7 +37,7 @@ antes de decidir.
 
 | Caminho | API | Banco | Site | Custo | Bom para | Cuidado |
 |---|---|---|---|:-:|---|---|
-| **A · Grátis** ✅ | Render, plano Free (Docker, 512 MB) | Aiven for PostgreSQL, plano Free (1 GB) | Vercel Hobby | **R$ 0** | publicar sem cartão e mostrar no portfólio | a API **dorme** após 15 min sem uso e leva ~1 min para acordar; o Render avisa que o Free não é para produção |
+| **A · Grátis** ✅ | Render, plano Free (Docker, 512 MB) | Neon (PostgreSQL 17), plano Free | Vercel Hobby | **R$ 0** | publicar sem cartão e mostrar no portfólio | a API **dorme** após 15 min sem uso e leva ~1 min para acordar; o Render avisa que o Free não é para produção |
 | **B · Sempre ligado** | Railway, plano Hobby | PostgreSQL do próprio Railway (mesmo projeto, rede interna) | Vercel Hobby | ~US$ 5/mês | demo que responde na hora, API e banco no mesmo painel | cobrança por uso: configure o alerta de gasto |
 | **C · AWS** | App Runner ou ECS | RDS PostgreSQL | Amplify ou Vercel | variável | aprender cloud (feature 5 do checklist) | precisa do estudo antes |
 
@@ -51,29 +51,30 @@ A imagem é a mesma nos três: mudar de casa é trocar as variáveis. Medido em 
 
 | # | Onde | O que fazer | Pronto quando |
 |:-:|---|---|---|
-| 1 | **Aiven** | criar um serviço *PostgreSQL* no plano **Free** (o painel abre no plano pago: troque para Free); anotar host, porta, banco (`defaultdb` ou um criado para o projeto), usuário e senha da aba *Overview* | o serviço aparece como *Running* |
+| 1 | **Neon** | criar um projeto PostgreSQL 17 no plano **Free**, na mesma região do Render (`aws-us-west-2`, Oregon); criar o banco e a role `rkfbank`; em *Connect*, desligar *Connection pooling* e anotar host, banco, usuário e senha | o *SQL Editor* responde a `SELECT 1` |
 | 2 | **Render** | *New → Blueprint*, escolher este repositório: o Render lê o [`render.yaml`](../render.yaml) e cria o Web Service `rkfbank-api` (Docker, plano free, health em `/actuator/health`) | o painel pede os valores das variáveis `sync: false` |
 | 3 | **Render** | preencher as variáveis da seção 4 (ainda sem `CORS_ORIGENS` definitivo, se o site não existir: use um valor provisório e troque no passo 5) | deploy *Live* e `https://rkfbank-api-zncu.onrender.com/actuator/health` → `UP` |
 | 4 | **Vercel** | *Add New → Project*, este repositório, **Root Directory `frontend`**, variável `API_URL=https://rkfbank-api-zncu.onrender.com` (seção 5) | o site abre em `https://rkfbank.vercel.app` |
 | 5 | **Render** | trocar `CORS_ORIGENS` para `https://rkfbank.vercel.app` e salvar (o Render reinicia a API) | preflight de outra origem → `403` |
 | 6 | todos | rodar o checklist da seção 6 | todos os itens ✅ |
 
-### 2.2 Aiven: banco com SSL
+### 2.2 Neon: banco com SSL
 
-- O Aiven **exige SSL** em toda conexão e o banco fica na internet pública, fora da rede do Render.
+- O banco fica na internet pública, fora da rede do Render, por isso toda conexão usa SSL.
+- Use o host da **conexão direta** (*Connect* → desligue *Connection pooling*), sem `-pooler` no nome: o pooler
+  atrapalha o lock do Flyway e o Hibernate, e a API já tem pool próprio (`DB_POOL`, padrão 5).
+- Não cole a URI pronta do Neon: cada pedaço (host, porta, banco, usuário e senha) vai na sua variável.
 - A URL JDBC do perfil `prod` usa `sslmode=${DB_SSL_MODE:require}` (parâmetro do driver PostgreSQL; os valores
   válidos são `disable`, `allow`, `prefer`, `require`, `verify-ca` e `verify-full`, em minúsculas).
 - **Por que `require` é o padrão:** com `prefer`/`allow` o driver aceita cair para uma conexão
   **sem** criptografia se o SSL falhar, e a senha do banco e os dados dos clientes passariam em texto puro pela
   internet. `require` recusa conectar sem SSL: melhor a API não subir do que subir exposta.
 - `require` criptografa mas **não confere o certificado** do servidor. O próximo passo, se quiser fechar também o
-  risco de alguém se passar pelo banco, é `verify-ca` com o certificado CA do Aiven (aba *Overview → CA certificate*)
-  num arquivo dentro da imagem (`sslrootcert`). Fica como evolução: exige mudar o `Dockerfile`.
-- **Limites do plano Free do Aiven PostgreSQL** (doc do Aiven, conferida em 23/11/2026): 1 CPU, 1 GB de RAM, 1 GB de disco,
-  `max_connections` = 20 e sem pool de conexões (o `DB_POOL` padrão de 5 cabe); o Aiven pode desligar o serviço sem
-  atividade (avisa antes; religa pelo painel) e permite **um serviço Free de cada tipo por organização**.
-- As tabelas do projeto têm chave primária (o Aiven liga `sql_require_primary_key`), e o Flyway cria o schema na
-  primeira subida, com o banco vazio.
+  risco de alguém se passar pelo banco, é `verify-full`, que confere o certificado e o endereço (pede o certificado raiz em `sslrootcert`). Fica como evolução.
+- **Plano Free:** o Neon suspende o banco depois de alguns minutos sem uso, e a primeira conexão leva alguns segundos a
+  mais; o Hikari reconecta sozinho. Os limites mudam: confira em [neon.com/pricing](https://neon.com/pricing).
+- O Flyway cria o schema (15 tabelas) na primeira subida, com o banco vazio.
+- Histórico da mudança (Aiven MySQL → Neon PostgreSQL): [`planing/guia-corte-postgresql.md`](../planing/guia-corte-postgresql.md).
 
 ### 2.3 Render: a API em Docker
 
@@ -107,10 +108,10 @@ pelo `Dockerfile` do repositório.
 | Variável | Obrigatória | Exemplo / formato | Para quê |
 |---|:-:|---|---|
 | `SPRING_PROFILES_ACTIVE` | | `prod` (já no `Dockerfile` e no `render.yaml`) | liga o perfil de produção |
-| `DB_HOST` | ✅ | `<HOST_DO_POSTGRESQL_NO_AIVEN>` | endereço do PostgreSQL (painel do Aiven) |
-| `DB_PORT` | ✅ no Aiven | `<PORTA_DO_POSTGRESQL_NO_AIVEN>` | a do Aiven não é a `5432` padrão; veja no painel |
-| `DB_NAME` | ✅ | `<NOME_DO_BANCO>` | nome do banco (`defaultdb` no Aiven, ou um criado para o projeto) |
-| `DB_USER` / `DB_PASSWORD` | ✅ | do painel do Aiven | login do banco |
+| `DB_HOST` | ✅ | `<HOST_DIRETO_DO_NEON>` | endereço do PostgreSQL, sem `-pooler` (seção 2.2) |
+| `DB_PORT` | | `5432` | porta do PostgreSQL |
+| `DB_NAME` | ✅ | `<NOME_DO_BANCO>` | nome do banco (`rkfbank`) |
+| `DB_USER` / `DB_PASSWORD` | ✅ | do painel do Neon | login do banco |
 | `DB_SSL_MODE` | | `require` (padrão) · `verify-ca` · `verify-full` | SSL obrigatório (seção 2.2). No Render, **preencha** `require` (minúsculo): variável vazia não cai no padrão |
 | `JWT_SEGREDO` | ✅ | gere com `openssl rand -base64 48` | assina os tokens; **nunca** o mesmo do `.env` de alguém |
 | `CORS_ORIGENS` | ✅ | `https://rkfbank.vercel.app` | domínio do site (sem barra no fim) |
@@ -177,7 +178,7 @@ O 503 da própria API (ViaCEP fora do ar) vem em JSON e passa como veio, com a m
 - **LGPD:** os encarregados (Kevin e Renan) já estão na seção 7 da política (termos `2026-10-26`). Mudou o texto?
   Suba `TERMOS_VERSAO` (frontend) **e** `LGPD_TERMOS_VERSAO` (variável da API) juntos.
 - Deixe claro na tela que é um **banco de demonstração** (dinheiro fictício), para ninguém digitar dado real além do necessário.
-- Alerta de custo ligado no provedor (caminho B) e backup do banco (o Aiven Free não promete backup de produção).
+- Alerta de custo ligado no provedor (caminho B) e backup do banco (o plano Free não substitui um backup próprio).
 
 ## 8. Publicar uma versão nova (dia a dia)
 
@@ -204,6 +205,6 @@ Depois de publicar, o roteiro da equipe `.equipe/testes/PRODUCAO_NO_AR_E2E.md` c
 | 2 | https://rkfbank.vercel.app | a página do banco abre | Vercel → Deployments: o último está *Ready*? |
 | 3 | Render → Deploys | o último deploy é o commit atual da `main` e está *Live* | **Manual Deploy → Deploy latest commit** |
 | 4 | ADMIN: `GET /admin/conciliacao` | `[]` (nenhum saldo diferente do extrato) | **incidente**: pare e investigue antes de qualquer deploy |
-| 5 | e-mail | nenhum aviso do Render, da Vercel ou do Aiven | Aiven *powered off* → **Power on** no console |
+| 5 | e-mail | nenhum aviso do Render, da Vercel ou do Neon | Neon → *Dashboard*: confira o uso do plano e se o projeto está ativo |
 
 Uma vez por semana (ou depois de cada merge na `main`): `node .equipe/testes/prod-no-ar.mjs` (roteiro da equipe).
