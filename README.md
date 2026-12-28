@@ -48,7 +48,7 @@
 
 | Você quer ver... | Onde está |
 |---|---|
-| o sistema no ar | [rkfbank.vercel.app](https://rkfbank.vercel.app) · [Swagger (só leitura)](https://rkfbank-api-zncu.onrender.com/swagger-ui.html) |
+| o sistema no ar | [rkfbank.vercel.app](https://rkfbank.vercel.app) |
 | a arquitetura | [🧱 Arquitetura](#-arquitetura) · [🔬 Laboratório de arquitetura](#-laboratório-de-arquitetura) |
 | por que cada escolha foi feita | [planing/decisoes.md](planing/decisoes.md) |
 | os testes e o CI | [🧪 Qualidade e testes](#-qualidade-e-testes) · CI e CodeQL nos badges acima |
@@ -190,7 +190,7 @@ Sugestão de leitura, do mais simples ao mais interessante:
 </details>
 
 <details>
-<summary>🅱️ Cadastrar com o seu CPF de verdade, o CEP e uma senha de 8+ caracteres</summary>
+<summary>🅱️ Cadastrar com um CPF fictício válido (<code>529.982.247-25</code>), o CEP e uma senha de 8+ caracteres</summary>
 <br/>
 
 ✅ **`201 Created`**: o endereço se completou sozinho pelo ViaCEP e a sua senha foi guardada só como hash BCrypt.
@@ -277,13 +277,13 @@ Sugestão de leitura, do mais simples ao mais interessante:
 
 </details>
 
-**Segunda de novo.** O Kevin te promove a **ADMIN** para você aprovar o MVP.
+**Segunda de novo.** O seu perfil de acesso mudou no banco enquanto você estava logado.
 
 <details>
 <summary>🛡️ Continuar usando o app com o token de antes</summary>
 <br/>
 
-🔄 **`401`** `Seu acesso foi alterado ou desativado; faca login novamente`: o perfil no banco mudou e o token antigo dizia `CLIENTE`. Você entra de novo e o token novo já vem com `ADMIN`, abrindo `GET /clientes` e a gestão de usuários. 🏆 **Zerou o RKF Bank!**
+🔄 **`401`** `Seu acesso foi alterado ou desativado; faca login novamente`: o token antigo dizia uma coisa e o banco já dizia outra. A mudança vale na hora: você entra de novo e recebe um token com o perfil certo. 🏆 **Zerou o RKF Bank!**
 
 </details>
 
@@ -629,12 +629,7 @@ Contrato completo (com a versão atual e o histórico de mudanças): [backend/RE
 | `PATCH` | `/admin/usuarios/{usuarioId}/senha` | redefine a senha de quem esqueceu (vira senha temporária) | `ADMIN` | `204` |
 | `GET` | `/admin/conciliacao` | contas cujo saldo não bate com o extrato | `ADMIN` | `200` |
 
-📖 **Swagger UI:** com a API no ar, [`http://localhost:8080/swagger-ui.html`](http://localhost:8080/swagger-ui.html) documenta
-todas as rotas a partir do código, com **exemplos prontos** (contas públicas da Ana e do Bruno): `POST /auth/login` →
-**Try it out** → **Execute**, cole o `token` no botão **Authorize** e teste qualquer rota por ali. Depósito, saque e
-transferência já vêm com o `Idempotency-Key` preenchido; cada rota mostra o status real (`201`, `204`) e todos os erros
-possíveis. Passo a passo em [VISITANTES.md](VISITANTES.md#-sem-insomnia-use-o-swagger-no-navegador). Em produção
-(perfil `prod`) o Swagger abre só para leitura, sem **Try it out**: [ver a API publicada](https://rkfbank-api-zncu.onrender.com/swagger-ui.html).
+📖 Para testar as rotas como cliente, siga o [VISITANTES.md](VISITANTES.md).
 
 <details>
 <summary><b>👤 <code>POST /clientes</code> — cadastrar</b></summary>
@@ -1423,7 +1418,7 @@ e os testes com `jwt()` ficam iguais.
 
 ## ☁️ Em produção: como as três plataformas se ligam
 
-> ✅ **No ar desde 03/11/2026, custo R$ 0.** 🌐 [Site](https://rkfbank.vercel.app) · ⚙️ [API (health)](https://rkfbank-api-zncu.onrender.com/actuator/health) · 📖 [Swagger, só leitura](https://rkfbank-api-zncu.onrender.com/swagger-ui.html) · guia técnico: [README_DEPLOY.md](backend/README_DEPLOY.md)
+> ✅ **No ar desde 03/11/2026, custo R$ 0.** 🌐 [Site](https://rkfbank.vercel.app) · ⚙️ [API (health)](https://rkfbank-api-zncu.onrender.com/actuator/health) · guia técnico: [README_DEPLOY.md](backend/README_DEPLOY.md)
 
 O RKF Bank foi dividido em três peças, e cada uma mora num provedor feito para ela:
 
@@ -1846,7 +1841,7 @@ gantt
 > | ⚙️ API | **Render** (Docker, plano free, [`render.yaml`](render.yaml)) | `hibernate.jdbc.time_zone=UTC`: o horário gravado não depende do fuso da JVM nem do provedor; health check em `/actuator/health` |
 > | 🌐 Site | **Vercel** (`frontend`, variável `API_URL`) | BFF com prazo de 12 s por tentativa e aviso de "servidor acordando": o Render Free hiberna após 15 min e leva ~1 min para voltar |
 >
-> ✅ **Em produção desde 03/11/2026:** site [rkfbank.vercel.app](https://rkfbank.vercel.app) · API [rkfbank-api-zncu.onrender.com](https://rkfbank-api-zncu.onrender.com/actuator/health) · [Swagger (só leitura)](https://rkfbank-api-zncu.onrender.com/swagger-ui.html).
+> ✅ **Em produção desde 03/11/2026:** site [rkfbank.vercel.app](https://rkfbank.vercel.app) · API [rkfbank-api-zncu.onrender.com](https://rkfbank-api-zncu.onrender.com/actuator/health).
 
 </details>
 

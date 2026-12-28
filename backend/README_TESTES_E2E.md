@@ -494,7 +494,7 @@ GET /termos
 
 ```json
 {
-  "versao": "2026-10-23"
+  "versao": "2026-10-26"
 }
 ```
 
@@ -634,7 +634,7 @@ Content-Type: application/json
     "numero": "123",
     "complemento": "Apto 45"
   },
-  "termosVersao": "2026-10-23",
+  "termosVersao": "2026-10-26",
   "termosAceitosEm": "2026-10-26T14:11:04.176097600Z"
 }
 ```
